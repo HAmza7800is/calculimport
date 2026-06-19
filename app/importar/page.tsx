@@ -14,7 +14,7 @@ export default function ImportarPage() {
       <header className="max-w-3xl animate-fade-up">
         <span className="badge">Calculadora</span>
         <h1 className="section-title mt-3">¿Cuánto cuesta importar este coche?</h1>
-        <p className="mt-3 text-lg text-slate-600">
+        <p className="mt-3 text-lg text-white/65">
           Pega el enlace de un anuncio de mobile.de, deja que lo analicemos y obtén el desglose
           completo de impuestos y tasas con datos oficiales.
         </p>

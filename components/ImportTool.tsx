@@ -1,18 +1,24 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import type { ExtractedVehicle } from "@/lib/adParser";
 import { calculateImport, formatEUR, type FuelType, type ImportInput } from "@/lib/importCalc";
+import { useUser } from "@/components/UserContext";
 
 const CURRENT_YEAR = new Date().getFullYear();
 
 export default function ImportTool() {
+  const { user } = useUser();
   const [adUrl, setAdUrl] = useState("");
   const [adText, setAdText] = useState("");
   const [extracting, setExtracting] = useState(false);
   const [extractError, setExtractError] = useState<string | null>(null);
   const [extracted, setExtracted] = useState<ExtractedVehicle | null>(null);
   const [textOpen, setTextOpen] = useState(false);
+  const [savedCalc, setSavedCalc] = useState(false);
+  const [savedVehicle, setSavedVehicle] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const [form, setForm] = useState<ImportInput>({
     price: 25000,
@@ -29,8 +35,18 @@ export default function ImportTool() {
 
   const result = useMemo(() => calculateImport(form), [form]);
 
+  /** Enlace desde la portada: /importar#gestoria */
+  useEffect(() => {
+    if (typeof window === "undefined" || window.location.hash !== "#gestoria") return;
+    setForm((f) => ({ ...f, useAgency: true }));
+    requestAnimationFrame(() => {
+      document.getElementById("gestoria")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  }, []);
+
   function set<K extends keyof ImportInput>(key: K, value: ImportInput[K]) {
     setForm((f) => ({ ...f, [key]: value }));
+    setSavedCalc(false); // el cálculo cambió: permitir guardarlo de nuevo
   }
 
   async function handleExtract(urlOverride?: string) {
@@ -53,6 +69,7 @@ export default function ImportTool() {
       }
       const v: ExtractedVehicle = data.vehicle;
       setExtracted(v);
+      setSavedVehicle(false);
       setForm((f) => ({
         ...f,
         price: v.price ?? f.price,
@@ -77,16 +94,64 @@ export default function ImportTool() {
     }
   }
 
+  /** Guarda el cálculo actual en la cuenta del usuario. */
+  async function handleSaveCalculation() {
+    setSaveError(null);
+    const res = await fetch("/api/saved/calculations", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: extracted?.title ?? `Importación ${formatEUR(form.price)}`,
+        inputJson: JSON.stringify(form),
+        resultJson: JSON.stringify({ grandTotal: result.grandTotal, totalTaxes: result.totalTaxes, totalFees: result.totalFees }),
+      }),
+    });
+    if (res.ok) setSavedCalc(true);
+    else setSaveError("Inicia sesión para guardar tus cálculos");
+  }
+
+  /** Guarda el vehículo analizado en la cuenta del usuario. */
+  async function handleSaveVehicle() {
+    if (!extracted) return;
+    setSaveError(null);
+    const res = await fetch("/api/saved/vehicles", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: extracted.title ?? "Vehículo analizado",
+        sourceUrl: extracted.sourceUrl,
+        dataJson: JSON.stringify(extracted),
+      }),
+    });
+    if (res.ok) setSavedVehicle(true);
+    else setSaveError("Inicia sesión para guardar vehículos");
+  }
+
+  /** Enlace a /rentabilidad con el vehículo pre-rellenado. */
+  function profitHref(): string {
+    const p = new URLSearchParams();
+    if (extracted?.brand) p.set("brand", extracted.brand);
+    if (extracted?.model) p.set("model", extracted.model);
+    if (extracted?.firstRegYear) p.set("year", String(extracted.firstRegYear));
+    if (extracted?.mileageKm) p.set("km", String(extracted.mileageKm));
+    if (extracted?.powerPs) p.set("ps", String(extracted.powerPs));
+    p.set("price", String(form.price));
+    p.set("co2", String(form.co2));
+    p.set("fuel", form.fuelType);
+    return `/rentabilidad?${p.toString()}`;
+  }
+
   return (
     <div className="grid gap-8 lg:grid-cols-5">
       {/* Columna izquierda: extractor + formulario */}
       <div className="space-y-6 lg:col-span-3">
         {/* Extractor */}
         <section className="card p-6 sm:p-8">
-          <h2 className="text-xl font-bold text-slate-900">1 · Pega el anuncio</h2>
-          <p className="mt-1 text-sm text-slate-600">
-            Enlace de mobile.de o AutoScout24. Nuestro analizador extrae precio, matriculación,
-            kilómetros, combustible y CO₂ automáticamente.
+          <h2 className="text-xl font-bold text-white">1 · Pega el anuncio</h2>
+          <p className="mt-1 text-sm text-white/65">
+            Compatible con mobile.de, AutoScout24, coches.net, Wallapop, Milanuncios, Kleinanzeigen,
+            Leboncoin y más portales europeos. El analizador extrae precio, matriculación, kilómetros,
+            potencia, combustible, cambio, CO₂ y equipamiento.
           </p>
           <div className="mt-4 space-y-3">
             <input
@@ -107,11 +172,11 @@ export default function ImportTool() {
               aria-label="URL del anuncio"
             />
             <details
-              className="rounded-xl border border-slate-200 p-3 text-sm"
+              className="rounded-xl border border-[#3b9dff]/20 p-3 text-sm"
               open={textOpen}
               onToggle={(e) => setTextOpen(e.currentTarget.open)}
             >
-              <summary className="cursor-pointer font-medium text-slate-700">
+              <summary className="cursor-pointer font-medium text-white/80">
                 ¿El portal bloquea la lectura? Pega aquí el texto del anuncio
               </summary>
               <textarea
@@ -128,13 +193,13 @@ export default function ImportTool() {
           </div>
 
           {extractError && (
-            <p role="alert" className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">
+            <p role="alert" className="mt-4 rounded-xl bg-amber-500/15 p-3 text-sm text-amber-300">
               {extractError}
             </p>
           )}
 
           {extracted && (
-            <div className="mt-4 animate-fade-in rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900">
+            <div className="mt-4 animate-fade-in rounded-xl bg-emerald-500/15 p-4 text-sm text-emerald-300">
               <p className="font-semibold">
                 Detectado{extracted.title ? `: ${extracted.title}` : ""} · confianza {extracted.confidence}
               </p>
@@ -147,21 +212,45 @@ export default function ImportTool() {
                 {extracted.fuel && <li>Combustible: {extracted.fuel}</li>}
                 {extracted.powerPs !== undefined && <li>{extracted.powerPs} CV ({extracted.powerKw} kW)</li>}
                 {extracted.co2 !== undefined && <li>CO₂: {extracted.co2} g/km</li>}
+                {extracted.transmission && <li>Cambio: {extracted.transmission === "automatico" ? "automático" : "manual"}</li>}
+                {extracted.portal && <li>Portal: {extracted.portal}</li>}
               </ul>
+              {extracted.equipment && extracted.equipment.length > 0 && (
+                <div className="mt-2.5">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-emerald-400">Equipamiento detectado</p>
+                  <ul className="mt-1 flex flex-wrap gap-1.5">
+                    {extracted.equipment.map((eq) => (
+                      <li key={eq} className="rounded-full bg-emerald-500/150/20 px-2.5 py-0.5 text-xs text-emerald-300">{eq}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
               {extracted.warnings.length > 0 && (
-                <ul className="mt-2 list-disc pl-5 text-amber-800">
+                <ul className="mt-2 list-disc pl-5 text-amber-300">
                   {extracted.warnings.map((w) => (
                     <li key={w}>{w}</li>
                   ))}
                 </ul>
               )}
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button
+                  className="btn-secondary px-3.5 py-1.5 text-xs"
+                  onClick={handleSaveVehicle}
+                  disabled={savedVehicle}
+                >
+                  {savedVehicle ? "✓ Vehículo guardado" : user ? "Guardar vehículo" : "Guardar vehículo (requiere sesión)"}
+                </button>
+                <Link href={profitHref()} className="btn-secondary px-3.5 py-1.5 text-xs">
+                  Analizar rentabilidad →
+                </Link>
+              </div>
             </div>
           )}
         </section>
 
         {/* Formulario */}
         <section className="card p-6 sm:p-8">
-          <h2 className="text-xl font-bold text-slate-900">2 · Ajusta los datos</h2>
+          <h2 className="text-xl font-bold text-white">2 · Ajusta los datos</h2>
           <div className="mt-5 grid gap-5 sm:grid-cols-2">
             <div>
               <label className="label-field" htmlFor="price">Precio del vehículo (€)</label>
@@ -207,7 +296,11 @@ export default function ImportTool() {
                 ["useAgency", "Contratar gestoría (opcional, +250 €)"],
               ] as [keyof ImportInput, string][]
             ).map(([key, label]) => (
-              <label key={key} className="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-3 text-sm font-medium text-slate-700 transition-colors hover:border-brand-300">
+              <label
+                key={key}
+                id={key === "useAgency" ? "gestoria" : undefined}
+                className={`flex cursor-pointer items-center gap-3 rounded-xl border border-[#3b9dff]/20 p-3 text-sm font-medium text-white/80 transition-colors hover:border-[#3b9dff]/50${key === "useAgency" ? " scroll-mt-28" : ""}`}
+              >
                 <input
                   type="checkbox"
                   className="h-4 w-4 accent-brand-600"
@@ -235,8 +328,8 @@ export default function ImportTool() {
             {result.lines.map((l) => (
               <li key={l.concept} className="flex items-start justify-between gap-4 py-2.5">
                 <div>
-                  <p className="text-sm font-medium text-slate-800">{l.concept}</p>
-                  {l.note && <p className="mt-0.5 text-xs text-slate-500">{l.note}</p>}
+                  <p className="text-sm font-medium text-white/90">{l.concept}</p>
+                  {l.note && <p className="mt-0.5 text-xs text-white/55">{l.note}</p>}
                 </div>
                 {l.link ? (
                   <a
@@ -244,7 +337,7 @@ export default function ImportTool() {
                     target="_blank"
                     rel="noopener noreferrer"
                     title="Abrir el trámite oficial en la sede de la DGT"
-                    className="whitespace-nowrap text-sm font-semibold text-brand-600 underline decoration-dotted underline-offset-4 transition-colors hover:text-brand-800"
+                    className="whitespace-nowrap text-sm font-semibold text-[#3b9dff] underline decoration-dotted underline-offset-4 transition-colors hover:text-brand-800"
                   >
                     {formatEUR(l.amount)}
                     <svg viewBox="0 0 20 20" className="ml-1 inline h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
@@ -252,12 +345,22 @@ export default function ImportTool() {
                     </svg>
                   </a>
                 ) : (
-                  <p className="whitespace-nowrap text-sm font-semibold text-slate-900">{formatEUR(l.amount)}</p>
+                  <p className="whitespace-nowrap text-sm font-semibold text-white">{formatEUR(l.amount)}</p>
                 )}
               </li>
             ))}
           </ul>
-          <p className="px-6 pb-6 text-xs leading-relaxed text-slate-500">
+          <div className="px-6 pb-3">
+            <button className="btn-primary w-full py-2.5 text-sm" onClick={handleSaveCalculation} disabled={savedCalc}>
+              {savedCalc ? "✓ Cálculo guardado en tu cuenta" : user ? "Guardar este cálculo" : "Guardar cálculo (requiere sesión)"}
+            </button>
+            {saveError && (
+              <p role="alert" className="mt-2 text-center text-xs text-amber-400">
+                {saveError} — <Link href="/cuenta" className="font-semibold underline">accede aquí</Link>
+              </p>
+            )}
+          </div>
+          <p className="px-6 pb-6 text-xs leading-relaxed text-white/55">
             Estimación orientativa con tasas oficiales DGT y tramos IEDMT vigentes. La base
             imponible definitiva la fija Hacienda según sus tablas de valoración. No constituye
             asesoramiento fiscal.

@@ -1,0 +1,158 @@
+// ============================================================
+// Esquema de base de datos de ImportaCoche
+// ------------------------------------------------------------
+// En desarrollo se usa SQLite (archivo prisma/dev.db, sin
+// instalar nada). Para producción basta con cambiar el
+// "provider" a "postgresql" y definir DATABASE_URL en el
+// hosting. Ver DOCUMENTACION.md → "Base de datos".
+// ============================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ------------------------- Usuarios -------------------------
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         String   @default("USER") // "USER" | "ADMIN"
+  createdAt    DateTime @default(now())
+
+  sessions      Session[]
+  resetTokens   PasswordResetToken[]
+  calculations  SavedCalculation[]
+  vehicles      SavedVehicle[]
+  routes        SavedRoute[]
+  favorites     Favorite[]
+  searches      SearchHistory[]
+  appointments  AppointmentRecord[]
+}
+
+// Sesión de usuario: el token viaja en una cookie httpOnly.
+model Session {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+// Token de un solo uso para recuperar la contraseña.
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  token     String    @unique
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+}
+
+// --------------------- Datos del usuario ---------------------
+
+// Cálculo de importación guardado (entrada + resultado en JSON).
+model SavedCalculation {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  inputJson String   // ImportInput serializado
+  resultJson String  // ImportResult serializado
+  createdAt DateTime @default(now())
+}
+
+// Vehículo analizado con el detector de anuncios.
+model SavedVehicle {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  sourceUrl String?
+  dataJson  String   // ExtractedVehicle serializado
+  createdAt DateTime @default(now())
+}
+
+// Ruta de importación guardada.
+model SavedRoute {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fromName  String
+  toName    String
+  dataJson  String   // distancia, duración, costes…
+  createdAt DateTime @default(now())
+}
+
+// Favorito genérico: puede apuntar a un vehículo, artículo, etc.
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      String   // "vehiculo" | "articulo" | "ruta" | "itv"
+  label     String
+  dataJson  String
+  createdAt DateTime @default(now())
+}
+
+// Historial de búsquedas (anuncios analizados, rutas pedidas…).
+model SearchHistory {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      String   // "anuncio" | "ruta" | "itv" | "rentabilidad"
+  query     String
+  createdAt DateTime @default(now())
+}
+
+// Historial de citas ITV apuntadas por el usuario.
+model AppointmentRecord {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  region    String
+  city      String
+  notes     String?
+  date      DateTime?
+  createdAt DateTime @default(now())
+}
+
+// ------------------ Datos administrativos -------------------
+
+// Tiempo de espera de cita ITV por ciudad. Lo gestiona el panel
+// de administración y puede actualizarse desde una fuente externa
+// vía POST /api/admin/wait-times (ver documentación).
+model CityWaitTime {
+  id         String   @id @default(cuid())
+  city       String   @unique
+  region     String
+  waitDays   Int      // días medios hasta conseguir cita
+  saturation String   // "BAJA" | "MEDIA" | "ALTA"
+  source     String   @default("manual") // "manual" | "api" | "import"
+  updatedAt  DateTime @updatedAt
+}
+
+// Datos de mercado por ciudad para el análisis de probabilidad
+// de venta (población, índice de demanda 0-100).
+model CityMarket {
+  id          String   @id @default(cuid())
+  city        String   @unique
+  province    String
+  population  Int
+  demandIndex Int      // 0-100: volumen relativo de compradores
+  updatedAt   DateTime @updatedAt
+}
+
+// Configuración global editable desde el panel de administración.
+model Setting {
+  key   String @id
+  value String
+}

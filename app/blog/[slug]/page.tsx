@@ -30,7 +30,7 @@ export default async function BlogPostPage({ params }: Props) {
 
   return (
     <article className="container-page max-w-3xl py-12">
-      <Link href="/blog" className="text-sm font-semibold text-brand-600 hover:text-brand-700">
+      <Link href="/blog" className="text-sm font-semibold text-[#3b9dff] hover:text-[#3b9dff]">
         ← Volver al blog
       </Link>
       <header className="mt-6 animate-fade-up">
@@ -39,10 +39,10 @@ export default async function BlogPostPage({ params }: Props) {
             <span key={t} className="badge">{t}</span>
           ))}
         </div>
-        <h1 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl">
+        <h1 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">
           {post.title}
         </h1>
-        <p className="mt-4 text-sm text-slate-500">
+        <p className="mt-4 text-sm text-white/55">
           {new Date(post.date).toLocaleDateString("es-ES", { dateStyle: "long" })} · {post.readMinutes} min de lectura
         </p>
       </header>
@@ -50,16 +50,16 @@ export default async function BlogPostPage({ params }: Props) {
       <div className="prose-custom mt-10 space-y-5">
         {post.content.map((block, i) =>
           block.startsWith("## ") ? (
-            <h2 key={i} className="pt-4 text-xl font-bold text-slate-900">{block.slice(3)}</h2>
+            <h2 key={i} className="pt-4 text-xl font-bold text-white">{block.slice(3)}</h2>
           ) : (
-            <p key={i} className="leading-relaxed text-slate-700">{block}</p>
+            <p key={i} className="leading-relaxed text-white/80">{block}</p>
           )
         )}
       </div>
 
-      <aside className="card mt-12 bg-brand-50 p-8 text-center shadow-none">
-        <h2 className="text-lg font-bold text-slate-900">¿Listo para calcular tu importación?</h2>
-        <p className="mt-2 text-sm text-slate-600">
+      <aside className="card mt-12 bg-[#3b9dff]/10 p-8 text-center shadow-none">
+        <h2 className="text-lg font-bold text-white">¿Listo para calcular tu importación?</h2>
+        <p className="mt-2 text-sm text-white/65">
           Pega el anuncio del coche que te interesa y obtén el coste total en segundos.
         </p>
         <Link href="/importar" className="btn-primary mt-5">Abrir la calculadora</Link>

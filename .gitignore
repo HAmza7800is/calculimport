@@ -15,8 +15,15 @@
 # debug
 npm-debug.log*
 
-# env files
-.env*
+# env files — nunca subir secretos reales; usa .env.example como plantilla
+.env
+.env.local
+.env.production
+.env*.local
+
+# base de datos local SQLite
+prisma/dev.db
+prisma/dev.db-journal
 
 # typescript
 *.tsbuildinfo

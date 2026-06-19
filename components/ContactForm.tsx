@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { CheckCircle2 } from "lucide-react";
 
 type Status = "idle" | "sending" | "ok" | "error";
 
@@ -34,10 +35,10 @@ export default function ContactForm() {
 
   if (status === "ok") {
     return (
-      <div className="animate-fade-in rounded-2xl bg-emerald-50 p-8 text-center">
-        <p className="text-2xl" aria-hidden>✅</p>
-        <h3 className="mt-2 text-lg font-bold text-emerald-900">¡Mensaje enviado!</h3>
-        <p className="mt-1 text-sm text-emerald-800">Te responderemos en menos de 24 horas laborables.</p>
+      <div className="animate-fade-in rounded-2xl bg-emerald-500/15 p-8 text-center">
+        <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-600" strokeWidth={1.5} aria-hidden />
+        <h3 className="mt-2 text-lg font-bold text-emerald-300">¡Mensaje enviado!</h3>
+        <p className="mt-1 text-sm text-emerald-300">Te responderemos en menos de 24 horas laborables.</p>
       </div>
     );
   }
@@ -64,10 +65,10 @@ export default function ContactForm() {
       </div>
       {/* Honeypot anti-spam, invisible para personas */}
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
-      <p className="text-xs leading-relaxed text-slate-500">
+      <p className="text-xs leading-relaxed text-white/55">
         Tus datos solo se usan para responder a tu consulta y no se ceden a terceros (RGPD).
       </p>
-      {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+      {error && <p role="alert" className="rounded-xl bg-red-500/15 p-3 text-sm text-red-400">{error}</p>}
       <button type="submit" className="btn-primary w-full sm:w-auto" disabled={status === "sending"}>
         {status === "sending" ? "Enviando…" : "Enviar mensaje"}
       </button>

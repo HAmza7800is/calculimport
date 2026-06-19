@@ -39,6 +39,8 @@ export default function RoutePlanner() {
   const [routes, setRoutes] = useState<RouteOption[]>([]);
   const [selected, setSelected] = useState(0);
   const [endpoints, setEndpoints] = useState<{ from: GeoPoint; to: GeoPoint } | null>(null);
+  const [savedRoute, setSavedRoute] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const mapRef = useRef<HTMLDivElement>(null);
   const leafletMap = useRef<Leaflet.Map | null>(null);
@@ -125,6 +127,7 @@ export default function RoutePlanner() {
       if (!res.ok) throw new Error(data.error ?? "Error al calcular la ruta");
       setRoutes(data.routes);
       setSelected(0);
+      setSavedRoute(false);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Error inesperado");
     } finally {
@@ -138,11 +141,41 @@ export default function RoutePlanner() {
     return { fuel, tolls, total: fuel + tolls };
   }
 
+  /** Guarda la ruta seleccionada en la cuenta del usuario. */
+  async function handleSaveRoute() {
+    const route = routes.find((r) => r.index === selected) ?? routes[0];
+    if (!route || !endpoints) return;
+    setSaveError(null);
+    const c = costs(route);
+    const res = await fetch("/api/saved/routes", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        fromName: endpoints.from.name.split(",")[0],
+        toName: endpoints.to.name.split(",")[0],
+        // No se guarda la polilínea completa (puede ocupar cientos de KB):
+        // con los puntos extremos la ruta se puede recalcular al instante.
+        dataJson: JSON.stringify({
+          distanceKm: Math.round(route.distanceKm),
+          durationMin: Math.round(route.durationMin),
+          fuelCost: Math.round(c.fuel * 100) / 100,
+          tollCost: Math.round(c.tolls * 100) / 100,
+          totalCost: Math.round(c.total * 100) / 100,
+          avoidTolls,
+          from: endpoints.from,
+          to: endpoints.to,
+        }),
+      }),
+    });
+    if (res.ok) setSavedRoute(true);
+    else setSaveError("Inicia sesión para guardar tus rutas");
+  }
+
   return (
     <div className="grid gap-8 lg:grid-cols-5">
       <div className="space-y-6 lg:col-span-2">
         <section className="card p-6 sm:p-8">
-          <h2 className="text-xl font-bold text-slate-900">Origen y destino</h2>
+          <h2 className="text-xl font-bold text-white">Origen y destino</h2>
           <div className="mt-4 space-y-4">
             <div>
               <label className="label-field" htmlFor="from">Origen</label>
@@ -154,14 +187,14 @@ export default function RoutePlanner() {
               <input id="to" className="input-field" value={toQuery}
                 onChange={(e) => setToQuery(e.target.value)} placeholder="Madrid, España" />
             </div>
-            <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-3 text-sm font-medium text-slate-700">
+            <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-[#3b9dff]/20 p-3 text-sm font-medium text-white/80">
               <input type="checkbox" className="h-4 w-4 accent-brand-600" checked={avoidTolls}
                 onChange={(e) => setAvoidTolls(e.target.checked)} />
               Evitar peajes
             </label>
           </div>
 
-          <h3 className="mt-6 font-semibold text-slate-900">Consumo y precios</h3>
+          <h3 className="mt-6 font-semibold text-white">Consumo y precios</h3>
           <div className="mt-3 grid grid-cols-3 gap-3">
             <div>
               <label className="label-field" htmlFor="cons">l/100 km</label>
@@ -184,7 +217,7 @@ export default function RoutePlanner() {
             {loading ? "Calculando ruta…" : "Calcular ruta"}
           </button>
           {error && (
-            <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>
+            <p role="alert" className="mt-4 rounded-xl bg-red-500/15 p-3 text-sm text-red-400">{error}</p>
           )}
         </section>
 
@@ -200,20 +233,26 @@ export default function RoutePlanner() {
                   className={`card w-full p-5 text-left transition-all ${active ? "ring-2 ring-brand-500" : ""}`}
                 >
                   <div className="flex items-center justify-between">
-                    <p className="font-bold text-slate-900">
+                    <p className="font-bold text-white">
                       <span className="mr-2 inline-block h-3 w-3 rounded-full" style={{ backgroundColor: ROUTE_COLORS[r.index % ROUTE_COLORS.length] }} />
                       {r.index === 0 ? "Ruta recomendada" : `Alternativa ${r.index}`}
                     </p>
-                    <p className="text-lg font-extrabold text-brand-700">{formatEUR(c.total)}</p>
+                    <p className="text-lg font-extrabold text-[#3b9dff]">{formatEUR(c.total)}</p>
                   </div>
-                  <p className="mt-1 text-sm text-slate-600">
+                  <p className="mt-1 text-sm text-white/65">
                     {r.distanceKm.toFixed(0)} km · {formatDuration(r.durationMin)} · combustible {formatEUR(c.fuel)}
                     {!avoidTolls && <> · peajes aprox. {formatEUR(c.tolls)}</>}
                   </p>
                 </button>
               );
             })}
-            <p className="text-xs leading-relaxed text-slate-500">
+            <button className="btn-secondary w-full py-2.5 text-sm" onClick={handleSaveRoute} disabled={savedRoute}>
+              {savedRoute ? "✓ Ruta guardada en tu cuenta" : "Guardar ruta seleccionada"}
+            </button>
+            {saveError && (
+              <p role="alert" className="rounded-xl bg-amber-500/15 p-3 text-center text-xs text-amber-400">{saveError}</p>
+            )}
+            <p className="text-xs leading-relaxed text-white/55">
               Rutas calculadas con OpenStreetMap/OSRM. El coste de peaje es una estimación media
               por km (ajustable arriba): Alemania no cobra peaje a turismos, Francia ≈ 7-9 €/100 km
               de autopista y España depende del tramo.

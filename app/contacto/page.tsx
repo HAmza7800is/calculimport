@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import ContactForm from "@/components/ContactForm";
+import { SITE_CONFIG } from "@/lib/config";
+import { Clock, Mail, MapPin, Phone } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Contacto",
@@ -14,7 +16,7 @@ export default function ContactoPage() {
       <header className="max-w-3xl animate-fade-up">
         <span className="badge">Contacto</span>
         <h1 className="section-title mt-3">¿Hablamos?</h1>
-        <p className="mt-3 text-lg text-slate-600">
+        <p className="mt-3 text-lg text-white/65">
           ¿Dudas sobre tu importación? Escríbenos y te ayudamos con los números, los trámites o el
           viaje de recogida.
         </p>
@@ -22,7 +24,7 @@ export default function ContactoPage() {
 
       <div className="mt-10 grid gap-8 lg:grid-cols-5">
         <section className="card p-6 sm:p-8 lg:col-span-3">
-          <h2 className="text-xl font-bold text-slate-900">Envíanos un mensaje</h2>
+          <h2 className="text-xl font-bold text-white">Envíanos un mensaje</h2>
           <div className="mt-5">
             <ContactForm />
           </div>
@@ -30,21 +32,23 @@ export default function ContactoPage() {
 
         <aside className="space-y-6 lg:col-span-2">
           <section className="card p-6 sm:p-8">
-            <h2 className="text-xl font-bold text-slate-900">ImportaCoche S.L.</h2>
-            <ul className="mt-4 space-y-3 text-sm text-slate-700">
+            <h2 className="text-xl font-bold text-white">{SITE_CONFIG.company.legalName}</h2>
+            <ul className="mt-4 space-y-3 text-sm text-white/80">
               <li className="flex gap-3">
-                <span aria-hidden>📍</span> Calle de la Automoción 12, 28045 Madrid
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#3b9dff]" strokeWidth={1.75} aria-hidden />
+                {SITE_CONFIG.company.address}
               </li>
               <li className="flex gap-3">
-                <span aria-hidden>✉️</span>
-                <a className="text-brand-600 hover:underline" href="mailto:info@importacoche.es">info@importacoche.es</a>
+                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#3b9dff]" strokeWidth={1.75} aria-hidden />
+                <a className="text-[#3b9dff] hover:underline" href={`mailto:${SITE_CONFIG.company.email}`}>{SITE_CONFIG.company.email}</a>
               </li>
               <li className="flex gap-3">
-                <span aria-hidden>📞</span>
-                <a className="text-brand-600 hover:underline" href="tel:+34910000000">+34 910 000 000</a>
+                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#3b9dff]" strokeWidth={1.75} aria-hidden />
+                <a className="text-[#3b9dff] hover:underline" href={SITE_CONFIG.company.phoneHref}>{SITE_CONFIG.company.phone}</a>
               </li>
               <li className="flex gap-3">
-                <span aria-hidden>🕘</span> Lunes a viernes, 9:00 – 18:00
+                <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[#3b9dff]" strokeWidth={1.75} aria-hidden />
+                {SITE_CONFIG.company.schedule}
               </li>
             </ul>
           </section>

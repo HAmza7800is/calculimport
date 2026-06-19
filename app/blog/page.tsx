@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Car } from "lucide-react";
 import { BLOG_POSTS } from "@/lib/blogPosts";
 
 export const metadata: Metadata = {
@@ -16,21 +17,21 @@ export default function BlogPage() {
       <header className="max-w-3xl animate-fade-up">
         <span className="badge">Blog</span>
         <h1 className="section-title mt-3">Guías y novedades sobre importación</h1>
-        <p className="mt-3 text-lg text-slate-600">
+        <p className="mt-3 text-lg text-white/65">
           Normativa, trámites y consejos reales para que importar tu coche sea un proceso sin sustos.
         </p>
       </header>
 
       <Link href={`/blog/${featured.slug}`} className="card group mt-10 block overflow-hidden">
         <div className="grid lg:grid-cols-2">
-          <div className="flex min-h-48 items-center justify-center bg-gradient-to-br from-brand-700 to-brand-500 p-10 text-7xl" aria-hidden>
-            🚗
+          <div className="flex min-h-48 items-center justify-center bg-gradient-to-br from-brand-700 to-brand-500 p-10" aria-hidden>
+            <Car className="h-20 w-20 text-white/90" strokeWidth={1.25} />
           </div>
           <div className="p-8">
-            <p className="text-xs font-semibold uppercase tracking-wide text-brand-600">Destacado</p>
-            <h2 className="mt-2 text-2xl font-bold text-slate-900 group-hover:text-brand-700">{featured.title}</h2>
-            <p className="mt-3 leading-relaxed text-slate-600">{featured.description}</p>
-            <p className="mt-4 text-sm text-slate-400">
+            <p className="text-xs font-semibold uppercase tracking-wide text-[#3b9dff]">Destacado</p>
+            <h2 className="mt-2 text-2xl font-bold text-white group-hover:text-[#3b9dff]">{featured.title}</h2>
+            <p className="mt-3 leading-relaxed text-white/65">{featured.description}</p>
+            <p className="mt-4 text-sm text-white/45">
               {new Date(featured.date).toLocaleDateString("es-ES", { dateStyle: "long" })} · {featured.readMinutes} min de lectura
             </p>
           </div>
@@ -50,9 +51,9 @@ export default function BlogPage() {
                 <span key={t} className="badge">{t}</span>
               ))}
             </div>
-            <h2 className="mt-3 font-bold text-slate-900 group-hover:text-brand-700">{post.title}</h2>
-            <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">{post.description}</p>
-            <p className="mt-4 text-xs text-slate-400">
+            <h2 className="mt-3 font-bold text-white group-hover:text-[#3b9dff]">{post.title}</h2>
+            <p className="mt-2 flex-1 text-sm leading-relaxed text-white/65">{post.description}</p>
+            <p className="mt-4 text-xs text-white/45">
               {new Date(post.date).toLocaleDateString("es-ES", { dateStyle: "long" })} · {post.readMinutes} min
             </p>
           </Link>

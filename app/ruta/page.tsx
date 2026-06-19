@@ -14,7 +14,7 @@ export default function RutaPage() {
       <header className="max-w-3xl animate-fade-up">
         <span className="badge">Planificador</span>
         <h1 className="section-title mt-3">Planifica el viaje de recogida</h1>
-        <p className="mt-3 text-lg text-slate-600">
+        <p className="mt-3 text-lg text-white/65">
           Introduce origen y destino y compara rutas alternativas con kilómetros, tiempo estimado,
           combustible y peajes.
         </p>
