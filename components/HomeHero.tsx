@@ -1,6 +1,5 @@
 import Link from "next/link";
 import Image from "next/image";
-import HeroPlateButton from "@/components/HeroPlateButton";
 import {
   Clock,
   FileText,
@@ -84,9 +83,9 @@ export default function HomeHero() {
         <div className="flex flex-col justify-center px-6 py-10 sm:px-10 lg:px-14 lg:py-16">
           <Link
             href="/importar"
-            className="group block rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3b9dff]"
+            className="group block rounded-lg [perspective:900px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3b9dff]"
           >
-            <h1 className="font-extrabold italic leading-[0.95] tracking-tight">
+            <h1 className="inline-block origin-center animate-title-rotate font-extrabold italic leading-[0.95] tracking-tight [transform-style:preserve-3d]">
               <span className="block text-4xl text-white sm:text-5xl lg:text-6xl">Calcula</span>
               <span className="block text-4xl text-[#3b9dff] sm:text-5xl lg:text-6xl">tu importación</span>
             </h1>
@@ -103,7 +102,22 @@ export default function HomeHero() {
             .
           </p>
 
-          <ul className="mt-8 space-y-3" aria-label="Accesos rápidos">
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <Link
+              href="/importar"
+              className="inline-flex items-center justify-center rounded-lg bg-white px-6 py-3.5 text-[15px] font-semibold tracking-tight text-neutral-900 transition-colors hover:bg-neutral-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+            >
+              Calcula ya tu importación
+            </Link>
+            <Link
+              href="/rentabilidad"
+              className="inline-flex items-center justify-center rounded-lg border border-white/30 px-6 py-3.5 text-[15px] font-semibold tracking-tight text-white transition-colors hover:border-white/50 hover:bg-white/[0.06] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+            >
+              ¿Te sería rentable importar?
+            </Link>
+          </div>
+
+          <ul className="mt-10 space-y-3" aria-label="Accesos rápidos">
             {QUICK_LINKS.map(({ href, label, hint, Icon }) => (
               <li key={href}>
                 <Link
@@ -122,28 +136,11 @@ export default function HomeHero() {
               </li>
             ))}
           </ul>
-
-          <div className="mt-10 flex flex-row flex-wrap gap-4 lg:max-w-2xl">
-            <HeroPlateButton
-              href="/importar"
-              label="Calcula ya tu importación"
-              plateCode="IMP 426 C"
-              plateExpiry="06/26"
-              variant="primary"
-            />
-            <HeroPlateButton
-              href="/rentabilidad"
-              label="¿Te sería rentable importar?"
-              plateCode="RENT 88 R"
-              plateExpiry="06/26"
-              variant="secondary"
-              wide
-            />
-          </div>        </div>
+        </div>
 
         {/* Golf 8R — solo escritorio */}
-        <div className="relative hidden min-h-[400px] items-start justify-center lg:flex lg:px-8 lg:pt-2 xl:px-12">
-          <div className="relative aspect-[16/10] w-full max-w-[560px] -translate-y-12 xl:-translate-y-16">
+        <div className="relative hidden min-h-[400px] items-start justify-center lg:flex lg:px-8 lg:pt-14 xl:px-12">
+          <div className="relative aspect-[16/10] w-full max-w-[560px] translate-y-6 xl:translate-y-10">
             <Image
               src={HERO_CAR_IMAGE}
               alt="Volkswagen Golf 8R negro"

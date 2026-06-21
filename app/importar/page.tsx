@@ -10,18 +10,14 @@ export const metadata: Metadata = {
 
 export default function ImportarPage() {
   return (
-    <div className="container-page py-12">
-      <header className="max-w-3xl animate-fade-up">
+    <div className="container-page py-8 sm:py-10">
+      <header className="mb-8 max-w-2xl animate-fade-up [perspective:900px]">
         <span className="badge">Calculadora</span>
-        <h1 className="section-title mt-3">¿Cuánto cuesta importar este coche?</h1>
-        <p className="mt-3 text-lg text-white/65">
-          Pega el enlace de un anuncio de mobile.de, deja que lo analicemos y obtén el desglose
-          completo de impuestos y tasas con datos oficiales.
-        </p>
+        <h1 className="section-title mt-3 inline-block origin-center animate-title-rotate [transform-style:preserve-3d]">
+          ¿Cuánto cuesta importar este coche?
+        </h1>
       </header>
-      <div className="mt-10">
-        <ImportTool />
-      </div>
+      <ImportTool />
     </div>
   );
 }

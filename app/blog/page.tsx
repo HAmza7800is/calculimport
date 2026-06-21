@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import { Car } from "lucide-react";
 import { BLOG_POSTS } from "@/lib/blogPosts";
 
 export const metadata: Metadata = {
@@ -24,8 +24,19 @@ export default function BlogPage() {
 
       <Link href={`/blog/${featured.slug}`} className="card group mt-10 block overflow-hidden">
         <div className="grid lg:grid-cols-2">
-          <div className="flex min-h-48 items-center justify-center bg-gradient-to-br from-brand-700 to-brand-500 p-10" aria-hidden>
-            <Car className="h-20 w-20 text-white/90" strokeWidth={1.25} />
+          <div className="relative min-h-48 lg:min-h-full">
+            {featured.coverImage ? (
+              <Image
+                src={featured.coverImage}
+                alt={featured.title}
+                fill
+                unoptimized
+                sizes="(min-width: 1024px) 50vw, 100vw"
+                className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+              />
+            ) : (
+              <div className="flex h-full min-h-48 items-center justify-center bg-gradient-to-br from-brand-700 to-brand-500 p-10" aria-hidden />
+            )}
           </div>
           <div className="p-8">
             <p className="text-xs font-semibold uppercase tracking-wide text-[#3b9dff]">Destacado</p>

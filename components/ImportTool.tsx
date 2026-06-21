@@ -142,116 +142,200 @@ export default function ImportTool() {
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-5">
-      {/* Columna izquierda: extractor + formulario */}
-      <div className="space-y-6 lg:col-span-3">
-        {/* Extractor */}
-        <section className="card p-6 sm:p-8">
-          <h2 className="text-xl font-bold text-white">1 · Pega el anuncio</h2>
-          <p className="mt-1 text-sm text-white/65">
-            Compatible con mobile.de, AutoScout24, coches.net, Wallapop, Milanuncios, Kleinanzeigen,
-            Leboncoin y más portales europeos. El analizador extrae precio, matriculación, kilómetros,
-            potencia, combustible, cambio, CO₂ y equipamiento.
+    <div className="space-y-8">
+      {/* 1 · Enlace — lo primero que se ve */}
+      <section
+        aria-labelledby="import-url-title"
+        className="rounded-2xl border-2 border-white/25 bg-[#0a1528]/90 p-6 sm:p-8"
+      >
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#3b9dff]">Paso 1</p>
+        <h2 id="import-url-title" className="mt-2 text-2xl font-bold text-white sm:text-3xl">
+          Pega el enlace del anuncio
+        </h2>
+        <p className="mt-2 max-w-2xl text-sm text-white/60 sm:text-base">
+          mobile.de, AutoScout24, coches.net, Wallapop, Milanuncios, Kleinanzeigen, Leboncoin y más.
+          Extraemos precio, matriculación, km, potencia, combustible y CO₂.
+        </p>
+
+        <div className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-stretch">
+          <input
+            type="url"
+            inputMode="url"
+            className="input-field min-h-[3.5rem] flex-1 border-white/40 bg-black/60 text-base sm:text-lg"
+            placeholder="https://suchen.mobile.de/fahrzeuge/details.html?id=…"
+            value={adUrl}
+            onChange={(e) => setAdUrl(e.target.value)}
+            onPaste={(e) => {
+              const pasted = e.clipboardData.getData("text").trim();
+              if (/^https:\/\//i.test(pasted)) {
+                setAdUrl(pasted);
+                setTimeout(() => handleExtract(pasted), 0);
+              }
+            }}
+            aria-label="URL del anuncio"
+          />
+          <button
+            type="button"
+            className="inline-flex min-h-[3.5rem] shrink-0 items-center justify-center rounded-lg bg-white px-8 text-base font-semibold text-neutral-900 transition-colors hover:bg-neutral-100 disabled:opacity-50 lg:min-w-[11rem]"
+            onClick={() => handleExtract()}
+            disabled={extracting || (!adUrl.trim() && !adText.trim())}
+          >
+            {extracting ? "Analizando…" : "Analizar"}
+          </button>
+        </div>
+
+        <details
+          className="mt-4 rounded-xl border border-[#3b9dff]/20 p-3 text-sm"
+          open={textOpen}
+          onToggle={(e) => setTextOpen(e.currentTarget.open)}
+        >
+          <summary className="cursor-pointer font-medium text-white/80">
+            ¿El portal bloquea la lectura? Pega aquí el texto del anuncio
+          </summary>
+          <textarea
+            className="input-field mt-3 min-h-28"
+            placeholder="Copia y pega aquí la descripción completa del anuncio…"
+            value={adText}
+            onChange={(e) => setAdText(e.target.value)}
+            aria-label="Texto del anuncio"
+          />
+        </details>
+
+        {extractError && (
+          <p role="alert" className="mt-4 rounded-xl bg-amber-500/15 p-3 text-sm text-amber-300">
+            {extractError}
           </p>
-          <div className="mt-4 space-y-3">
-            <input
-              type="url"
-              inputMode="url"
-              className="input-field"
-              placeholder="https://suchen.mobile.de/fahrzeuge/details.html?id=…"
-              value={adUrl}
-              onChange={(e) => setAdUrl(e.target.value)}
-              onPaste={(e) => {
-                const pasted = e.clipboardData.getData("text").trim();
-                if (/^https:\/\//i.test(pasted)) {
-                  setAdUrl(pasted);
-                  // Analiza automáticamente nada más pegar el enlace
-                  setTimeout(() => handleExtract(pasted), 0);
-                }
-              }}
-              aria-label="URL del anuncio"
-            />
-            <details
-              className="rounded-xl border border-[#3b9dff]/20 p-3 text-sm"
-              open={textOpen}
-              onToggle={(e) => setTextOpen(e.currentTarget.open)}
-            >
-              <summary className="cursor-pointer font-medium text-white/80">
-                ¿El portal bloquea la lectura? Pega aquí el texto del anuncio
-              </summary>
-              <textarea
-                className="input-field mt-3 min-h-28"
-                placeholder="Copia y pega aquí la descripción completa del anuncio…"
-                value={adText}
-                onChange={(e) => setAdText(e.target.value)}
-                aria-label="Texto del anuncio"
-              />
-            </details>
-            <button className="btn-primary w-full sm:w-auto" onClick={() => handleExtract()} disabled={extracting || (!adUrl.trim() && !adText.trim())}>
-              {extracting ? "Analizando…" : "Analizar anuncio"}
-            </button>
-          </div>
+        )}
 
-          {extractError && (
-            <p role="alert" className="mt-4 rounded-xl bg-amber-500/15 p-3 text-sm text-amber-300">
-              {extractError}
+        {extracted && (
+          <div className="mt-4 animate-fade-in rounded-xl bg-emerald-500/15 p-4 text-sm text-emerald-300">
+            <p className="font-semibold">
+              Detectado{extracted.title ? `: ${extracted.title}` : ""} · confianza {extracted.confidence}
             </p>
-          )}
-
-          {extracted && (
-            <div className="mt-4 animate-fade-in rounded-xl bg-emerald-500/15 p-4 text-sm text-emerald-300">
-              <p className="font-semibold">
-                Detectado{extracted.title ? `: ${extracted.title}` : ""} · confianza {extracted.confidence}
-              </p>
-              <ul className="mt-2 grid gap-1 sm:grid-cols-2">
-                {extracted.price !== undefined && <li>Precio: {formatEUR(extracted.price)}</li>}
-                {extracted.firstRegYear !== undefined && (
-                  <li>1ª matriculación: {extracted.firstRegMonth ? `${extracted.firstRegMonth}/` : ""}{extracted.firstRegYear}</li>
-                )}
-                {extracted.mileageKm !== undefined && <li>{extracted.mileageKm.toLocaleString("es-ES")} km</li>}
-                {extracted.fuel && <li>Combustible: {extracted.fuel}</li>}
-                {extracted.powerPs !== undefined && <li>{extracted.powerPs} CV ({extracted.powerKw} kW)</li>}
-                {extracted.co2 !== undefined && <li>CO₂: {extracted.co2} g/km</li>}
-                {extracted.transmission && <li>Cambio: {extracted.transmission === "automatico" ? "automático" : "manual"}</li>}
-                {extracted.portal && <li>Portal: {extracted.portal}</li>}
-              </ul>
-              {extracted.equipment && extracted.equipment.length > 0 && (
-                <div className="mt-2.5">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-emerald-400">Equipamiento detectado</p>
-                  <ul className="mt-1 flex flex-wrap gap-1.5">
-                    {extracted.equipment.map((eq) => (
-                      <li key={eq} className="rounded-full bg-emerald-500/150/20 px-2.5 py-0.5 text-xs text-emerald-300">{eq}</li>
-                    ))}
-                  </ul>
-                </div>
+            <ul className="mt-2 grid gap-1 sm:grid-cols-2">
+              {extracted.price !== undefined && <li>Precio: {formatEUR(extracted.price)}</li>}
+              {extracted.firstRegYear !== undefined && (
+                <li>1ª matriculación: {extracted.firstRegMonth ? `${extracted.firstRegMonth}/` : ""}{extracted.firstRegYear}</li>
               )}
-              {extracted.warnings.length > 0 && (
-                <ul className="mt-2 list-disc pl-5 text-amber-300">
-                  {extracted.warnings.map((w) => (
-                    <li key={w}>{w}</li>
+              {extracted.mileageKm !== undefined && <li>{extracted.mileageKm.toLocaleString("es-ES")} km</li>}
+              {extracted.fuel && <li>Combustible: {extracted.fuel}</li>}
+              {extracted.powerPs !== undefined && <li>{extracted.powerPs} CV ({extracted.powerKw} kW)</li>}
+              {extracted.co2 !== undefined && <li>CO₂: {extracted.co2} g/km</li>}
+              {extracted.transmission && <li>Cambio: {extracted.transmission === "automatico" ? "automático" : "manual"}</li>}
+              {extracted.portal && <li>Portal: {extracted.portal}</li>}
+            </ul>
+            {extracted.equipment && extracted.equipment.length > 0 && (
+              <div className="mt-2.5">
+                <p className="text-xs font-semibold uppercase tracking-wide text-emerald-400">Equipamiento detectado</p>
+                <ul className="mt-1 flex flex-wrap gap-1.5">
+                  {extracted.equipment.map((eq) => (
+                    <li key={eq} className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-xs text-emerald-300">{eq}</li>
                   ))}
                 </ul>
-              )}
-              <div className="mt-3 flex flex-wrap gap-2">
-                <button
-                  className="btn-secondary px-3.5 py-1.5 text-xs"
-                  onClick={handleSaveVehicle}
-                  disabled={savedVehicle}
-                >
-                  {savedVehicle ? "✓ Vehículo guardado" : user ? "Guardar vehículo" : "Guardar vehículo (requiere sesión)"}
-                </button>
-                <Link href={profitHref()} className="btn-secondary px-3.5 py-1.5 text-xs">
-                  Analizar rentabilidad →
-                </Link>
               </div>
+            )}
+            {extracted.warnings.length > 0 && (
+              <ul className="mt-2 list-disc pl-5 text-amber-300">
+                {extracted.warnings.map((w) => (
+                  <li key={w}>{w}</li>
+                ))}
+              </ul>
+            )}
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button
+                type="button"
+                className="btn-secondary px-3.5 py-1.5 text-xs"
+                onClick={handleSaveVehicle}
+                disabled={savedVehicle}
+              >
+                {savedVehicle ? "✓ Vehículo guardado" : user ? "Guardar vehículo" : "Guardar vehículo (requiere sesión)"}
+              </button>
+              <Link href={profitHref()} className="btn-secondary px-3.5 py-1.5 text-xs">
+                Analizar rentabilidad →
+              </Link>
             </div>
-          )}
-        </section>
+          </div>
+        )}
+      </section>
 
-        {/* Formulario */}
-        <section className="card p-6 sm:p-8">
-          <h2 className="text-xl font-bold text-white">2 · Ajusta los datos</h2>
-          <div className="mt-5 grid gap-5 sm:grid-cols-2">
+      {/* 2 · Precio final y desglose — lo más llamativo */}
+      <section id="resultado" aria-labelledby="import-result-title" className="scroll-mt-24">
+        <div className="overflow-hidden rounded-2xl border border-[#3b9dff]/25 bg-[#0a1528]/60 lg:grid lg:grid-cols-12">
+          <div className="border-b border-[#3b9dff]/20 bg-[#0a1528]/90 p-8 lg:col-span-5 lg:border-b-0 lg:border-r">
+            <p id="import-result-title" className="text-xs font-semibold uppercase tracking-[0.2em] text-[#3b9dff]">
+              Coste total estimado en España
+            </p>
+            <p className="mt-3 text-5xl font-extrabold tabular-nums tracking-tight text-white sm:text-6xl lg:text-[3.25rem] lg:leading-none">
+              {formatEUR(result.grandTotal)}
+            </p>
+            <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-sm text-white/60">
+              <span>
+                <span className="font-semibold text-white/80">Impuestos:</span> {formatEUR(result.totalTaxes)}
+              </span>
+              <span>
+                <span className="font-semibold text-white/80">Tasas y trámites:</span> {formatEUR(result.totalFees)}
+              </span>
+            </div>
+            <button
+              type="button"
+              className="btn-primary mt-6 w-full py-3 text-sm sm:w-auto"
+              onClick={handleSaveCalculation}
+              disabled={savedCalc}
+            >
+              {savedCalc ? "✓ Cálculo guardado" : user ? "Guardar este cálculo" : "Guardar cálculo (requiere sesión)"}
+            </button>
+            {saveError && (
+              <p role="alert" className="mt-2 text-xs text-amber-300">
+                {saveError} — <Link href="/cuenta" className="font-semibold underline">accede aquí</Link>
+              </p>
+            )}
+          </div>
+
+          <div className="lg:col-span-7">
+            <p className="border-b border-[#3b9dff]/15 px-6 py-4 text-xs font-semibold uppercase tracking-wider text-white/50">
+              Desglose de costes
+            </p>
+            <ul className="divide-y divide-[#3b9dff]/10 px-6">
+              {result.lines.map((l) => (
+                <li key={l.concept} className="flex items-start justify-between gap-4 py-3.5">
+                  <div>
+                    <p className="text-sm font-medium text-white">{l.concept}</p>
+                    {l.note && <p className="mt-0.5 text-xs text-white/50">{l.note}</p>}
+                  </div>
+                  {l.link ? (
+                    <a
+                      href={l.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="Abrir el trámite oficial en la sede de la DGT"
+                      className="whitespace-nowrap text-sm font-semibold tabular-nums text-[#3b9dff] underline decoration-dotted underline-offset-4 transition-colors hover:text-[#5eb0ff]"
+                    >
+                      {formatEUR(l.amount)}
+                      <svg viewBox="0 0 20 20" className="ml-1 inline h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+                        <path d="M11 3h6v6M17 3l-8 8M8 5H5a2 2 0 00-2 2v8a2 2 0 002 2h8a2 2 0 002-2v-3" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </a>
+                  ) : (
+                    <p className="whitespace-nowrap text-sm font-semibold tabular-nums text-white">{formatEUR(l.amount)}</p>
+                  )}
+                </li>
+              ))}
+            </ul>
+            <p className="border-t border-[#3b9dff]/10 px-6 py-4 text-xs leading-relaxed text-white/45">
+              Estimación orientativa con tasas DGT e IEDMT vigentes. No constituye asesoramiento fiscal.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* 3 · Ajustes manuales */}
+      <section aria-labelledby="import-form-title" className="card p-6 sm:p-8">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/45">Paso 2</p>
+        <h2 id="import-form-title" className="mt-2 text-xl font-bold text-white">
+          Ajusta los datos
+        </h2>
+        <p className="mt-1 text-sm text-white/55">Modifica precio, CO₂, transporte u opciones si hace falta.</p>
+        <div className="mt-5 grid gap-5 sm:grid-cols-2">
             <div>
               <label className="label-field" htmlFor="price">Precio del vehículo (€)</label>
               <input id="price" type="number" min={0} className="input-field" value={form.price}
@@ -311,62 +395,7 @@ export default function ImportTool() {
               </label>
             ))}
           </fieldset>
-        </section>
-      </div>
-
-      {/* Columna derecha: resultado */}
-      <aside className="lg:col-span-2">
-        <div id="resultado" className="card sticky top-24 overflow-hidden scroll-mt-24">
-          <div className="bg-gradient-to-r from-brand-700 to-brand-600 p-6 text-white">
-            <p className="text-sm font-medium text-brand-100">Coste total estimado en España</p>
-            <p className="mt-1 text-4xl font-extrabold tracking-tight">{formatEUR(result.grandTotal)}</p>
-            <p className="mt-2 text-sm text-brand-100">
-              Impuestos: {formatEUR(result.totalTaxes)} · Tasas y trámites: {formatEUR(result.totalFees)}
-            </p>
-          </div>
-          <ul className="divide-y divide-slate-100 p-6">
-            {result.lines.map((l) => (
-              <li key={l.concept} className="flex items-start justify-between gap-4 py-2.5">
-                <div>
-                  <p className="text-sm font-medium text-white/90">{l.concept}</p>
-                  {l.note && <p className="mt-0.5 text-xs text-white/55">{l.note}</p>}
-                </div>
-                {l.link ? (
-                  <a
-                    href={l.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    title="Abrir el trámite oficial en la sede de la DGT"
-                    className="whitespace-nowrap text-sm font-semibold text-[#3b9dff] underline decoration-dotted underline-offset-4 transition-colors hover:text-brand-800"
-                  >
-                    {formatEUR(l.amount)}
-                    <svg viewBox="0 0 20 20" className="ml-1 inline h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-                      <path d="M11 3h6v6M17 3l-8 8M8 5H5a2 2 0 00-2 2v8a2 2 0 002 2h8a2 2 0 002-2v-3" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </a>
-                ) : (
-                  <p className="whitespace-nowrap text-sm font-semibold text-white">{formatEUR(l.amount)}</p>
-                )}
-              </li>
-            ))}
-          </ul>
-          <div className="px-6 pb-3">
-            <button className="btn-primary w-full py-2.5 text-sm" onClick={handleSaveCalculation} disabled={savedCalc}>
-              {savedCalc ? "✓ Cálculo guardado en tu cuenta" : user ? "Guardar este cálculo" : "Guardar cálculo (requiere sesión)"}
-            </button>
-            {saveError && (
-              <p role="alert" className="mt-2 text-center text-xs text-amber-400">
-                {saveError} — <Link href="/cuenta" className="font-semibold underline">accede aquí</Link>
-              </p>
-            )}
-          </div>
-          <p className="px-6 pb-6 text-xs leading-relaxed text-white/55">
-            Estimación orientativa con tasas oficiales DGT y tramos IEDMT vigentes. La base
-            imponible definitiva la fija Hacienda según sus tablas de valoración. No constituye
-            asesoramiento fiscal.
-          </p>
-        </div>
-      </aside>
+      </section>
     </div>
   );
 }

@@ -55,62 +55,6 @@ body {
   .section-border {
     @apply border-t border-[#3b9dff]/15;
   }
-
-  /* Botones hero → matrícula alemana de exportación al hover */
-  .plate-cta {
-    @apply relative inline-flex h-[4.75rem] min-w-[16rem] flex-1 items-stretch overflow-hidden rounded-xl transition-[box-shadow,transform] duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3b9dff] focus-visible:ring-offset-2 focus-visible:ring-offset-black;
-  }
-  .plate-cta--wide {
-    @apply min-w-[19rem] sm:min-w-[21rem];
-  }
-  .plate-cta--primary {
-    @apply bg-[#3b9dff] shadow-[0_0_28px_rgba(59,157,255,0.4)];
-  }
-  .plate-cta--primary:hover,
-  .plate-cta--primary:focus-visible {
-    @apply bg-transparent shadow-[0_8px_32px_rgba(0,0,0,0.55)];
-  }
-  .plate-cta--secondary {
-    @apply border-2 border-[#3b9dff]/55 bg-transparent;
-  }
-  .plate-cta--secondary:hover,
-  .plate-cta--secondary:focus-visible {
-    @apply border-transparent bg-transparent shadow-[0_8px_32px_rgba(0,0,0,0.55)];
-  }
-  .plate-cta__face {
-    @apply absolute inset-0 flex items-center justify-center px-5 transition-all duration-300 ease-out;
-  }
-  .plate-cta__face--default {
-    @apply text-center text-lg font-bold leading-tight text-white sm:text-xl;
-  }
-  .plate-cta--secondary .plate-cta__face--default {
-    @apply text-white;
-  }
-  .plate-cta__face--plate {
-    @apply pointer-events-none gap-0 overflow-hidden rounded-[5px] border-[3px] border-[#111] bg-white opacity-0;
-    transform: scale(0.88) perspective(400px) rotateX(8deg);
-    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15), 0 4px 0 #888;
-  }
-  .plate-cta:hover .plate-cta__face--default,
-  .plate-cta:focus-visible .plate-cta__face--default {
-    @apply scale-95 opacity-0;
-  }
-  .plate-cta:hover .plate-cta__face--plate,
-  .plate-cta:focus-visible .plate-cta__face--plate {
-    @apply scale-100 opacity-100;
-    transform: scale(1) perspective(400px) rotateX(0deg);
-  }
-  .plate-cta__code {
-    @apply flex flex-1 items-center justify-center px-3 text-[1.35rem] font-black uppercase tracking-[0.18em] text-black sm:text-[1.5rem];
-    font-family: "Segoe UI", "Arial Narrow", Arial, sans-serif;
-  }
-  .plate-cta__red {
-    @apply flex w-11 shrink-0 flex-col items-center justify-center gap-0.5 bg-[#c8102e] py-1;
-  }
-  .plate-cta__date {
-    @apply text-[0.7rem] font-black leading-none text-black;
-    font-family: "Segoe UI", Arial, sans-serif;
-  }
 }
 
 /* Leaflet container needs explicit height */

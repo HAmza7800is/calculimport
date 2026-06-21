@@ -27,6 +27,7 @@ const config: Config = {
         "fade-up": "fadeUp 0.6s ease-out both",
         "fade-in": "fadeIn 0.8s ease-out both",
         float: "float 6s ease-in-out infinite",
+        "title-rotate": "titleRotate 8s ease-in-out infinite",
       },
       keyframes: {
         fadeUp: {
@@ -40,6 +41,10 @@ const config: Config = {
         float: {
           "0%, 100%": { transform: "translateY(0)" },
           "50%": { transform: "translateY(-10px)" },
+        },
+        titleRotate: {
+          "0%, 100%": { transform: "rotateY(-12deg)" },
+          "50%": { transform: "rotateY(12deg)" },
         },
       },
       boxShadow: {
