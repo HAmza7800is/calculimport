@@ -6,6 +6,7 @@ export interface BlogPost {
   readMinutes: number;
   tags: string[];
   content: string[];
+  coverImage?: string;
 }
 
 export const BLOG_POSTS: BlogPost[] = [
@@ -17,6 +18,7 @@ export const BLOG_POSTS: BlogPost[] = [
     date: "2026-05-18",
     readMinutes: 9,
     tags: ["Importación", "Alemania", "Guía"],
+    coverImage: "/blog-guia-alemania.png",
     content: [
       "Alemania sigue siendo el mercado favorito de los españoles para importar vehículos: más oferta, mejor equipamiento y precios competitivos en segmentos premium. Pero el proceso tiene letra pequeña que conviene conocer antes de reservar el vuelo.",
       "## 1. La compra: contrato y documentación",

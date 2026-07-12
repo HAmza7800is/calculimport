@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="ITV">
+  <defs>
+    <linearGradient id="itv-green" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#3cb371" />
+      <stop offset="100%" stop-color="#1e6b3a" />
+    </linearGradient>
+  </defs>
+  <circle cx="80" cy="80" r="76" fill="url(#itv-green)" stroke="#145028" stroke-width="3" />
+  <circle cx="80" cy="80" r="66" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="2" />
+  <text
+    x="80"
+    y="92"
+    text-anchor="middle"
+    fill="#ffffff"
+    font-family="Arial Black, Arial, sans-serif"
+    font-size="44"
+    font-weight="900"
+    letter-spacing="2"
+  >
+    ITV
+  </text>
+  <text
+    x="80"
+    y="118"
+    text-anchor="middle"
+    fill="rgba(255,255,255,0.85)"
+    font-family="Arial, sans-serif"
+    font-size="11"
+    font-weight="700"
+    letter-spacing="1.5"
+  >
+    INSPECCI�N
+  </text>
+</svg>
