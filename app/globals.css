@@ -4,9 +4,6 @@
 
 :root {
   scroll-behavior: smooth;
-  --accent-blue: #3b9dff;
-  --surface: rgba(10, 21, 40, 0.85);
-  --surface-border: rgba(59, 157, 255, 0.2);
 }
 
 html {
@@ -14,54 +11,127 @@ html {
 }
 
 body {
-  @apply min-h-screen text-white antialiased;
-  background-color: #000;
-  background-image: radial-gradient(
-    ellipse 120% 50% at center bottom,
-    rgba(37, 99, 235, 0.45) 0%,
-    transparent 70%
-  );
-  background-attachment: fixed;
+  @apply min-h-screen bg-black text-white antialiased;
 }
 
 @layer components {
   .container-page {
     @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
   }
+
+  .section-border {
+    @apply border-t border-neutral-800;
+  }
+
+  .section-title {
+    @apply text-2xl font-semibold tracking-tight text-white sm:text-3xl;
+  }
+
+  .title-animate {
+    @apply inline-block origin-center animate-title-rotate [transform-style:preserve-3d];
+  }
+
+  .badge {
+    @apply inline-flex items-center rounded-md border border-[#3b9dff]/30 bg-[#3b9dff]/10 px-2.5 py-0.5 text-xs font-medium text-[#3b9dff];
+  }
+
+  .text-muted {
+    @apply text-white/60;
+  }
+
   .card {
-    @apply rounded-2xl border border-[#3b9dff]/20 bg-[#0a1528]/80 shadow-[0_4px_24px_-4px_rgba(0,0,0,0.5)] backdrop-blur-sm transition-shadow duration-300 hover:border-[#3b9dff]/35 hover:shadow-[0_12px_40px_-8px_rgba(59,157,255,0.15)];
+    @apply rounded-lg border border-neutral-800 bg-neutral-950 shadow-sm transition-colors duration-200 hover:border-neutral-700;
   }
+
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-[#3b9dff] px-5 py-3 font-semibold text-white shadow-[0_0_20px_rgba(59,157,255,0.25)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#5eb0ff] focus:outline-none focus:ring-2 focus:ring-[#3b9dff] focus:ring-offset-2 focus:ring-offset-black disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-[#3b9dff] px-4 py-2.5 text-sm font-medium text-white transition-colors duration-200 hover:bg-[#5eb0ff] focus:outline-none focus:ring-2 focus:ring-[#3b9dff]/50 focus:ring-offset-2 focus:ring-offset-black disabled:cursor-not-allowed disabled:opacity-50;
   }
+
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-[#3b9dff]/50 bg-transparent px-5 py-3 font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:border-[#3b9dff] hover:bg-[#3b9dff]/10 focus:outline-none focus:ring-2 focus:ring-[#3b9dff]/50 focus:ring-offset-2 focus:ring-offset-black;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-neutral-600 bg-transparent px-4 py-2.5 text-sm font-medium text-white transition-colors duration-200 hover:border-neutral-500 hover:bg-neutral-900 focus:outline-none focus:ring-2 focus:ring-neutral-600/50 focus:ring-offset-2 focus:ring-offset-black;
   }
+
   .input-field {
-    @apply w-full rounded-xl border border-[#3b9dff]/30 bg-black/50 px-4 py-3 text-white transition-colors placeholder:text-white/40 focus:border-[#3b9dff] focus:outline-none focus:ring-2 focus:ring-[#3b9dff]/30;
+    @apply w-full rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2.5 text-sm text-white transition-colors duration-200 placeholder:text-white/40 focus:border-[#3b9dff] focus:outline-none focus:ring-2 focus:ring-[#3b9dff]/25;
   }
+
   .label-field {
     @apply mb-1.5 block text-sm font-medium text-white/70;
   }
-  .section-title {
-    @apply text-3xl font-bold tracking-tight text-white sm:text-4xl;
+
+  .hero-cta {
+    @apply relative inline-flex min-h-[3.75rem] w-full min-w-0 flex-1 items-center gap-3 overflow-hidden rounded-2xl border border-[#c8102e] px-6 py-4 text-base font-bold tracking-tight transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3b9dff] focus-visible:ring-offset-2 focus-visible:ring-offset-black sm:min-h-[4rem] sm:text-lg;
   }
-  .badge {
-    @apply inline-flex items-center rounded-full border border-[#3b9dff]/30 bg-[#3b9dff]/15 px-3 py-1 text-xs font-semibold text-[#3b9dff];
+
+  .hero-cta--primary {
+    @apply bg-[#3b9dff] text-white;
+    box-shadow:
+      0 0 0 2px rgba(59, 157, 255, 0.5),
+      0 0 32px rgba(59, 157, 255, 0.45),
+      0 12px 40px rgba(59, 157, 255, 0.25);
   }
-  .text-muted {
-    @apply text-white/65;
+
+  .hero-cta--primary:hover,
+  .hero-cta--primary:focus-visible {
+    @apply bg-[#5eb0ff];
+    box-shadow:
+      0 0 0 2px rgba(94, 176, 255, 0.7),
+      0 0 48px rgba(59, 157, 255, 0.55),
+      0 16px 48px rgba(59, 157, 255, 0.35);
+    transform: translateY(-2px);
   }
-  .section-border {
-    @apply border-t border-[#3b9dff]/15;
+
+  .hero-cta--secondary {
+    @apply bg-neutral-950 text-white;
+    box-shadow:
+      0 0 24px rgba(59, 157, 255, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+
+  .hero-cta--secondary:hover,
+  .hero-cta--secondary:focus-visible {
+    @apply bg-neutral-900;
+    box-shadow:
+      0 0 32px rgba(59, 157, 255, 0.28),
+      0 0 16px rgba(200, 16, 46, 0.15);
+    transform: translateY(-2px);
+  }
+
+  .hero-cta__accent {
+    @apply absolute bottom-0 left-0 top-0 w-1.5 bg-[#c8102e];
+    box-shadow: 4px 0 20px rgba(200, 16, 46, 0.5);
+  }
+
+  .hero-cta--secondary .hero-cta__accent {
+    @apply w-2 opacity-100;
+  }
+
+  .hero-cta__label {
+    @apply relative z-[1] flex-1 leading-tight;
+  }
+
+  .hero-cta__icon {
+    @apply relative z-[1] h-5 w-5 shrink-0 transition-transform duration-200;
+  }
+
+  .hero-cta:hover .hero-cta__icon,
+  .hero-cta:focus-visible .hero-cta__icon {
+    @apply translate-x-1;
+  }
+
+  .hero-cta--primary .hero-cta__icon {
+    @apply text-white;
+  }
+
+  .hero-cta--secondary .hero-cta__icon {
+    @apply text-[#3b9dff];
   }
 }
 
-/* Leaflet container needs explicit height */
 .leaflet-map {
   height: 420px;
   width: 100%;
-  border-radius: 1rem;
+  border-radius: 0.5rem;
   z-index: 0;
 }
 
@@ -71,5 +141,10 @@ body {
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .title-animate {
+    animation: none !important;
+    transform: none !important;
   }
 }

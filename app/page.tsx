@@ -80,39 +80,30 @@ export default function HomePage() {
       <HomeHero />
 
       {/* Herramientas */}
-      <section className="section-border py-20 lg:py-24" aria-labelledby="features-title">
+      <section className="section-border py-14 lg:py-16" aria-labelledby="features-title">
         <div className="container-page">
-          <h2
-            id="features-title"
-            className="text-2xl font-semibold tracking-tight text-white sm:text-3xl"
-          >
+          <h2 id="features-title" className="section-title">
             Herramientas
           </h2>
-          <p className="mt-2 max-w-xl text-white/60">
+          <p className="mt-2 max-w-xl text-muted">
             Todo lo necesario para importar con datos reales.
           </p>
 
-          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map(({ href, title, desc, Icon }) => (
               <Link
                 key={href}
                 href={href}
-                className="group flex flex-col rounded-2xl border border-[#3b9dff]/20 bg-[#0a1528]/60 p-8 backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-[#3b9dff]/40 hover:shadow-[0_12px_40px_-8px_rgba(59,157,255,0.15)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3b9dff]"
+                className="card group flex flex-col p-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
               >
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#3b9dff]/30 bg-[#3b9dff]/10 text-[#3b9dff] transition-colors group-hover:bg-[#3b9dff]/20">
-                  <Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden />
-                </div>
-                <h3 className="mt-5 text-base font-semibold text-white group-hover:text-[#3b9dff]">
+                <Icon className="h-5 w-5 text-[#3b9dff]" strokeWidth={1.75} aria-hidden />
+                <h3 className="mt-4 text-base font-semibold text-white group-hover:text-[#3b9dff]">
                   {title}
                 </h3>
-                <p className="mt-2 flex-1 text-sm leading-relaxed text-white/60">{desc}</p>
-                <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-[#3b9dff]">
+                <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">{desc}</p>
+                <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-[#3b9dff]">
                   Acceder
-                  <ArrowRight
-                    className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
-                    strokeWidth={1.75}
-                    aria-hidden
-                  />
+                  <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden />
                 </span>
               </Link>
             ))}
@@ -120,43 +111,36 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Proceso */}
-      <section className="section-border py-20 lg:py-24" aria-labelledby="steps-title">
+      <section className="section-border py-14 lg:py-16" aria-labelledby="steps-title">
         <div className="container-page">
-          <h2 id="steps-title" className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+          <h2 id="steps-title" className="section-title">
             Proceso de importación
           </h2>
 
-          <ol className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
+          <ol className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map((s) => (
-              <li key={s.n} className="border-l-2 border-[#3b9dff]/30 pl-5 lg:border-l-0 lg:pl-0">
-                <span className="text-xs font-semibold tabular-nums tracking-wider text-[#3b9dff]">
-                  {s.n}
-                </span>
-                <h3 className="mt-2 text-base font-semibold text-white">{s.t}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-white/60">{s.d}</p>
+              <li key={s.n} className="border-l-2 border-[#3b9dff]/30 pl-4 lg:border-l-0 lg:pl-0">
+                <span className="text-xs font-medium tabular-nums text-[#3b9dff]">{s.n}</span>
+                <h3 className="mt-1 text-base font-semibold text-white">{s.t}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted">{s.d}</p>
               </li>
             ))}
           </ol>
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="section-border py-20 lg:py-24" aria-labelledby="cta-title">
+      <section className="section-border py-14 lg:py-16" aria-labelledby="cta-title">
         <div className="container-page">
-          <div className="flex flex-col items-start justify-between gap-8 rounded-2xl border border-[#3b9dff]/25 bg-[#0a1528]/70 p-10 backdrop-blur-sm sm:flex-row sm:items-center sm:p-12">
+          <div className="card flex flex-col items-start justify-between gap-6 p-6 sm:flex-row sm:items-center sm:p-8">
             <div>
-              <h2 id="cta-title" className="text-2xl font-semibold text-white">
+              <h2 id="cta-title" className="text-xl font-semibold text-white">
                 Empieza con un anuncio
               </h2>
-              <p className="mt-2 text-white/60">
+              <p className="mt-1.5 text-muted">
                 Pega la URL y obtén el desglose de costes en segundos.
               </p>
             </div>
-            <Link
-              href="/importar"
-              className="inline-flex shrink-0 items-center justify-center rounded-xl bg-[#3b9dff] px-7 py-3.5 text-sm font-semibold text-white shadow-[0_0_24px_rgba(59,157,255,0.35)] transition-all duration-200 hover:bg-[#5eb0ff] focus:outline-none focus:ring-2 focus:ring-[#3b9dff] focus:ring-offset-2 focus:ring-offset-black"
-            >
+            <Link href="/importar" className="btn-primary shrink-0">
               Calcula ya tu importación
             </Link>
           </div>
